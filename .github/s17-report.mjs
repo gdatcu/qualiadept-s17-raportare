@@ -38,6 +38,7 @@ for (const [tag, file, txt] of [['esecuri', 'results-esecuri.json', 'esecuri.txt
   sums.push(`${tag}: expected ${st.expected} unexpected ${st.unexpected} flaky ${st.flaky} skipped ${st.skipped} (${Math.round((st.duration || 0) / 1000)} s)${verdict}\n  ${JSON.stringify(byProject)}` + ((r.errors || []).length ? '\n  errors: ' + r.errors.map((e) => strip(e.message || '').slice(0, 300)).join(' | ') : ''));
 }
 note('tests', sums.join('\n'));
+note('claims', strip(read('claims.txt')).slice(0, 6900));
 note('extras', '--- last-run.json\n' + read('last-run.json').slice(0, 800) + '\n--- last-failed\n' + tail(strip(read('last-failed.txt')), 14) + '\n--- failures reporter\n' + strip(read('failures.txt')).slice(0, 1500) + '\n--- repeat (retries 0)\n' + tail(strip(read('repeat.txt')), 14) + '\n--- flaky\n' + tail(strip(read('flaky.txt')), 14));
 const ctx = []; const walkDir = (d) => { if (!existsSync(d)) return; for (const f of readdirSync(d)) { const p = d + '/' + f; if (statSync(p).isDirectory()) walkDir(p); else if (f === 'error-context.md') ctx.push(p); } };
 for (const d of ['tr-live', 'tr-local']) walkDir(d);

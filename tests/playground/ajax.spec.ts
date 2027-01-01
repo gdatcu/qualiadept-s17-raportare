@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // Suita B: UI Testing Playground, pagina /ajax. DEPINDE DE SITE:
-// adresa cererii (/ajaxdata) și textele le confirmăm la rulare, în CI.
+// adresa cererii (/ajaxdata) și textele, verificate la rulare (ian. 2027).
 // Dacă adresa diferă, o vezi cu page.on('request') și schimbi AJAX.
 
 const AJAX = '**/ajaxdata';

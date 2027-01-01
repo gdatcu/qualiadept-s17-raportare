@@ -48,6 +48,33 @@ jobs:
           cp test-results/.last-run.json last-run.json || true
           npx playwright test --project=s17-esecuri --last-failed --reporter=list 2>&1 | tee last-failed.txt || true
           npx playwright test --project=s17-esecuri --reporter=failures 2>&1 | tee failures.txt || true
+      - name: claims (cap. 2, 4, 5, 7)
+        continue-on-error: true
+        run: |
+          x() { echo "=== $*"; "$@" > claim-out.txt 2>&1; rc=$?; sed 's/\x1b\[[0-9;]*m//g' claim-out.txt | grep -E '^\s+[0-9]+ (passed|failed|flaky|skipped|did not run|interrupted)|^Running|seed|rror:' | head -n 12; echo "exit=$rc"; }
+          {
+          x npx playwright test --project=s17-exemple tests/s17/04-repeat.spec.ts --retries=0
+          x npm run test:repeat -- tests/s17/04-repeat.spec.ts --retries=0
+          x npx playwright test --project=s17-exemple --grep @repeat --repeat-each=9 --retries=0 tests/s17/04-repeat.spec.ts
+          x npm run test:repeat -- tests/s17/04-repeat.spec.ts --retries=1
+          x npm run test:repeat -- tests/s17/07-workbook.spec.ts --retries=0
+          x npm run test:repeat -- --retries=0
+          x npx playwright test --project=s17-exemple tests/s17/04-stabilizare.spec.ts --repeat-each=10 --retries=0 --shuffle
+          x npm run test:flaky -- --fail-on-flaky-tests
+          x npx playwright test --project=s17-esecuri -g "instabil" --repeat-each=5
+          echo '=== trace CLI (esec 3)'
+          T=$(find tr-esecuri -path '*pop-up-s17-esecuri/trace.zip' | head -n 1); echo "$T"
+          npx playwright trace open "$T" 2>&1 | head -n 5
+          npx playwright trace actions --grep click 2>&1 | head -n 12
+          npx playwright trace close 2>&1 | head -n 3
+          echo '=== trace CLI (locator.describe)'
+          rm -rf test-results
+          x npm run test:trace -- tests/s17/02-trace.spec.ts --grep "locatorii descri" --retries=0
+          T2=$(find test-results -name trace.zip | head -n 1); echo "$T2"
+          npx playwright trace open "$T2" 2>&1 | head -n 5
+          npx playwright trace actions --grep "Butonul" 2>&1 | head -n 12
+          npx playwright trace close 2>&1 | head -n 3
+          } 2>&1 | tee claims.txt
       - name: test:repeat without retries (expect repetitions 3 and 6 to fail)
         continue-on-error: true
         run: npm run test:repeat -- --retries=0 --reporter=list 2>&1 | tee repeat.txt || true
