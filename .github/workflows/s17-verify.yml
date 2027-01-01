@@ -1,4 +1,4 @@
-name: S17 verify (Quick)
+name: S17 verify (Quick) – claims
 on:
   push:
     branches: [ci/verify-s17]
@@ -51,6 +51,7 @@ jobs:
       - name: claims (cap. 2, 4, 5, 7)
         continue-on-error: true
         run: |
+          set +e
           x() { echo "=== $*"; "$@" > claim-out.txt 2>&1; rc=$?; sed 's/\x1b\[[0-9;]*m//g' claim-out.txt | grep -E '^\s+[0-9]+ (passed|failed|flaky|skipped|did not run|interrupted)|^Running|seed|rror:' | head -n 12; echo "exit=$rc"; }
           {
           x npx playwright test --project=s17-exemple tests/s17/04-repeat.spec.ts --retries=0
@@ -75,31 +76,6 @@ jobs:
           npx playwright trace actions --grep "Butonul" 2>&1 | head -n 12
           npx playwright trace close 2>&1 | head -n 3
           } 2>&1 | tee claims.txt
-      - name: test:repeat without retries (expect repetitions 3 and 6 to fail)
-        continue-on-error: true
-        run: npm run test:repeat -- --retries=0 --reporter=list 2>&1 | tee repeat.txt || true
-      - name: test:flaky
-        continue-on-error: true
-        run: npm run test:flaky -- --reporter=list 2>&1 | tee flaky.txt || true
-      - name: tests (live, npm test)
-        continue-on-error: true
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
-        run: |
-          set -o pipefail
-          npx playwright test --reporter=list,json 2>&1 | tee tests.txt
-      - name: keep live artefacts
-        if: always()
-        run: cp -r test-results tr-live || true
-      - name: tests (local copy v1.4)
-        continue-on-error: true
-        env:
-          BASE_URL: http://localhost:3000
-          PLAYWRIGHT_JSON_OUTPUT_NAME: results-local.json
-        run: set -o pipefail; npx playwright test --project=task-tracker-chromium --project=s17-exemple --reporter=list,json 2>&1 | tee tests-local.txt
-      - name: keep local artefacts
-        if: always()
-        run: cp -r test-results tr-local || true
       - name: report
         if: always()
         run: node .github/s17-report.mjs
