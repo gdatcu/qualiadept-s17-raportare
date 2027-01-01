@@ -1,0 +1,30 @@
+{
+  "name": "qualiadept-s17-raportare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QualiAdept S17 – Raportare și Debugging cu Playwright și TypeScript",
+  "scripts": {
+    "test": "playwright test",
+    "test:tracker": "playwright test --project=\"task-tracker-*\"",
+    "test:exemple": "playwright test --project=s17-exemple",
+    "test:esecuri": "playwright test --project=s17-esecuri --trace retain-on-failure",
+    "test:flaky": "playwright test --project=s17-exemple --grep @flaky",
+    "test:repeat": "playwright test --project=s17-exemple --grep @repeat --repeat-each=6",
+    "test:trace": "playwright test --project=s17-exemple --trace on",
+    "test:playground": "playwright test --project=playground",
+    "test:tema": "playwright test --project=tema",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "check:hygiene": "node scripts/check-hygiene.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.0.0",
+    "serve": "^14.2.0",
+    "typescript": "^7.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

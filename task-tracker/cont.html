@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contul meu – QA Task Tracker</title>
+    <meta name="app-version" content="1.3">
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+    <script>
+        // v1.3 (S15): pagină protejată. Fără sesiune validă te trimite la login, înainte să se afișeze ceva.
+        if (!TaskTrackerAuth.sesiuneValida()) {
+            window.location.replace('login.html?next=cont.html');
+        }
+    </script>
+    <style>
+        .account-line { margin: 8px 0; }
+        .account-actions { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+    </style>
+</head>
+<body data-app-version="1.3">
+    <header class="navbar">
+        <h1 id="logo">QA Task Tracker</h1>
+    </header>
+    <main class="container">
+        <section class="card">
+            <h2>Contul meu</h2>
+            <p class="account-line">Autentificat ca <strong data-testid="account-email"></strong></p>
+            <p class="account-line">Sesiune creată la <span data-testid="session-created"></span></p>
+            <div class="account-actions">
+                <a href="index.html" data-testid="back-link">Înapoi la Task Tracker</a>
+                <button type="button" id="logout-btn" data-testid="logout-btn">Deconectare</button>
+            </div>
+        </section>
+    </main>
+    <script>
+        const sesiune = TaskTrackerAuth.citesteSesiunea();
+        if (sesiune) {
+            document.querySelector('[data-testid="account-email"]').textContent = sesiune.email;
+            document.querySelector('[data-testid="session-created"]').textContent =
+                new Date(sesiune.createdAt).toLocaleString('ro-RO');
+        }
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            TaskTrackerAuth.deconecteaza();
+            window.location.assign('login.html');
+        });
+    </script>
+</body>
+</html>
