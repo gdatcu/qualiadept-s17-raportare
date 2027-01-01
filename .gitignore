@@ -1,0 +1,7 @@
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+# rapoarte din exemplele capitolului 1
+rezultate/
+raport-noapte/
