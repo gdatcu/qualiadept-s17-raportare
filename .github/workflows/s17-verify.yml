@@ -1,0 +1,88 @@
+name: S17 verify (Quick)
+on:
+  push:
+    branches: [ci/verify-s17]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm install
+        run: npm install 2>&1 | tee install.txt; exit ${PIPESTATUS[0]}
+      - name: versions
+        run: |
+          { node -v; npx playwright --version; npx tsc -v; } 2>&1 | tee versions.txt
+      - name: playwright install
+        run: npx playwright install --with-deps
+      - name: check:hygiene
+        continue-on-error: true
+        run: set -o pipefail; npm run check:hygiene 2>&1 | tee hygiene.txt
+      - name: typecheck
+        continue-on-error: true
+        run: set -o pipefail; npm run typecheck 2>&1 | tee typecheck.txt
+      - name: list
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx playwright test --list 2>&1 | tee list.txt
+          { echo '--- s17-esecuri'; npx playwright test --list --project=s17-esecuri
+            echo '--- s17-exemple'; npx playwright test --list --project=s17-exemple | tail -n 2
+            echo '--- tema'; npx playwright test --list --project=tema | tail -n 8
+          } 2>&1 | tee list-extra.txt
+      - name: test:esecuri (expect 4 failed / 1 flaky / 1 passed)
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results-esecuri.json
+        run: set -o pipefail; npm run test:esecuri -- --reporter=list,json 2>&1 | tee esecuri.txt
+      - name: esecuri extras (last-failed, failures reporter)
+        continue-on-error: true
+        run: |
+          cp -r test-results tr-esecuri || true
+          cp test-results/.last-run.json last-run.json || true
+          npx playwright test --project=s17-esecuri --last-failed --reporter=list 2>&1 | tee last-failed.txt || true
+          npx playwright test --project=s17-esecuri --reporter=failures 2>&1 | tee failures.txt || true
+      - name: test:repeat without retries (expect repetitions 3 and 6 to fail)
+        continue-on-error: true
+        run: npm run test:repeat -- --retries=0 --reporter=list 2>&1 | tee repeat.txt || true
+      - name: test:flaky
+        continue-on-error: true
+        run: npm run test:flaky -- --reporter=list 2>&1 | tee flaky.txt || true
+      - name: tests (live, npm test)
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+        run: |
+          set -o pipefail
+          npx playwright test --reporter=list,json 2>&1 | tee tests.txt
+      - name: keep live artefacts
+        if: always()
+        run: cp -r test-results tr-live || true
+      - name: tests (local copy v1.4)
+        continue-on-error: true
+        env:
+          BASE_URL: http://localhost:3000
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results-local.json
+        run: set -o pipefail; npx playwright test --project=task-tracker-chromium --project=s17-exemple --reporter=list,json 2>&1 | tee tests-local.txt
+      - name: keep local artefacts
+        if: always()
+        run: cp -r test-results tr-local || true
+      - name: report
+        if: always()
+        run: node .github/s17-report.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s17-results
+          include-hidden-files: true
+          path: |
+            *.txt
+            *.json
+            tr-*/
+          retention-days: 7
