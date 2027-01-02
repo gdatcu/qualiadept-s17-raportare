@@ -1,5 +1,7 @@
 # QualiAdept QA Automation Bootcamp – Sesiunea 17: Raportare și Debugging avansat
 
+English version: https://github.com/gdatcu/qualiadept-s17-raportare-en
+
 Repository-ul Sesiunii 17 (Modulul 7 – Interceptare Rețea & Advanced Testing): un test roșu devine un **dosar de
 investigație**. Raportul HTML arată eroarea, diff-ul, pașii, captura de ecran, video-ul și trace-ul; Trace Viewer
 arată pagina la fiecare acțiune, log-ul de acționabilitate, consola și rețeaua. Testele se explică singure
